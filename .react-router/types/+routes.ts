@@ -14,20 +14,72 @@ type Pages = {
   "/": {
     params: {};
   };
+  "/login": {
+    params: {};
+  };
+  "/register": {
+    params: {};
+  };
+  "/my-requests": {
+    params: {};
+  };
+  "/tournaments/:tournamentId": {
+    params: {
+      "tournamentId": string;
+    };
+  };
+  "/admin/tournaments/new": {
+    params: {};
+  };
+  "/admin/tournaments/:tournamentId/requests": {
+    params: {
+      "tournamentId": string;
+    };
+  };
 };
 
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/";
+    page: "/" | "/login" | "/register" | "/my-requests" | "/tournaments/:tournamentId" | "/admin/tournaments/new" | "/admin/tournaments/:tournamentId/requests";
   };
   "routes/home.tsx": {
     id: "routes/home";
     page: "/";
+  };
+  "routes/login.tsx": {
+    id: "routes/login";
+    page: "/login";
+  };
+  "routes/register.tsx": {
+    id: "routes/register";
+    page: "/register";
+  };
+  "routes/my-requests.tsx": {
+    id: "routes/my-requests";
+    page: "/my-requests";
+  };
+  "routes/tournament-details.tsx": {
+    id: "routes/tournament-details";
+    page: "/tournaments/:tournamentId";
+  };
+  "routes/admin-create-tournament.tsx": {
+    id: "routes/admin-create-tournament";
+    page: "/admin/tournaments/new";
+  };
+  "routes/admin-tournament-requests.tsx": {
+    id: "routes/admin-tournament-requests";
+    page: "/admin/tournaments/:tournamentId/requests";
   };
 };
 
 type RouteModules = {
   "root": typeof import("./app/root.tsx");
   "routes/home": typeof import("./app/routes/home.tsx");
+  "routes/login": typeof import("./app/routes/login.tsx");
+  "routes/register": typeof import("./app/routes/register.tsx");
+  "routes/my-requests": typeof import("./app/routes/my-requests.tsx");
+  "routes/tournament-details": typeof import("./app/routes/tournament-details.tsx");
+  "routes/admin-create-tournament": typeof import("./app/routes/admin-create-tournament.tsx");
+  "routes/admin-tournament-requests": typeof import("./app/routes/admin-tournament-requests.tsx");
 };

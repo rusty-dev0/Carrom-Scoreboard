@@ -1,14 +1,19 @@
 import {
+  Link,
   isRouteErrorResponse,
   Links,
   Meta,
+  NavLink,
   Outlet,
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { useState } from "react";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { useAuthSession } from "~/src/auth";
+import { logoutUser } from "~/src/firebase";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -19,7 +24,7 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap",
   },
 ];
 
@@ -42,7 +47,77 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const { user, isAdmin, loading } = useAuthSession();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const onLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logoutUser();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="site-header">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6 lg:px-8">
+          <Link className="brand-mark" to="/">
+            CACA
+          </Link>
+
+          <nav className="flex flex-wrap items-center gap-3 text-sm font-medium">
+            <NavLink className="nav-link" to="/">
+              Home
+            </NavLink>
+            {user ? (
+              <NavLink className="nav-link" to="/my-requests">
+                My Requests
+              </NavLink>
+            ) : null}
+            {isAdmin ? (
+              <NavLink className="nav-link" to="/admin/tournaments/new">
+                Admin
+              </NavLink>
+            ) : null}
+            {!loading && !user ? (
+              <>
+                <NavLink className="nav-link" to="/login">
+                  Login
+                </NavLink>
+                <NavLink className="nav-link" to="/register">
+                  Register
+                </NavLink>
+              </>
+            ) : null}
+          </nav>
+
+          <div className="flex min-w-40 justify-end">
+            {user ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden text-xs text-slate-700 md:inline">
+                  {user.email}
+                </span>
+                <button
+                  className="btn-outline"
+                  disabled={loggingOut}
+                  onClick={() => void onLogout()}
+                  type="button"
+                >
+                  {loggingOut ? "Signing out..." : "Sign out"}
+                </button>
+              </div>
+            ) : (
+              <span className="text-xs text-slate-600">Public browsing mode</span>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <Outlet />
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
